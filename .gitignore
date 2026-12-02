@@ -1,0 +1,6 @@
+# Dependencias y archivos generados (no se suben al repositorio)
+node_modules/
+frontend/dist/
+__pycache__/
+*.log
+.env
