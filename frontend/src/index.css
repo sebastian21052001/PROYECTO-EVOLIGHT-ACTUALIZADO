@@ -1,0 +1,130 @@
+/* ===== Estilos generales de LuzStore ===== */
+/* Nomenclatura de clases: BEM en español (bloque__elemento--modificador) */
+
+:root {
+  --color-primario: #f5a300;
+  --color-primario-oscuro: #c98500;
+  --color-texto: #1f2933;
+  --color-suave: #6b7280;
+  --color-fondo: #f7f7f5;
+  --color-blanco: #ffffff;
+  --color-borde: #e2e2dc;
+  --color-peligro: #c0392b;
+  --color-exito: #1e8449;
+  --radio: 8px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--color-texto);
+  background: var(--color-fondo);
+}
+
+a { color: inherit; }
+
+.aplicacion { min-height: 100vh; display: flex; flex-direction: column; }
+.contenido { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+
+/* ----- Barra de navegación ----- */
+.barra {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  padding: 12px 24px; background: #1f2933; color: var(--color-blanco);
+}
+.barra__logo { font-size: 1.3rem; font-weight: 700; text-decoration: none; }
+.barra__enlaces { display: flex; gap: 18px; }
+.barra__enlaces a { text-decoration: none; opacity: 0.8; }
+.barra__enlaces a.active { opacity: 1; color: var(--color-primario); }
+.barra__sesion { display: flex; align-items: center; gap: 10px; }
+.insignia {
+  background: var(--color-primario); color: #1f2933; border-radius: 10px;
+  padding: 0 7px; font-size: 0.8rem; font-weight: 700;
+}
+
+/* ----- Botones ----- */
+.boton {
+  display: inline-block; padding: 8px 14px; border: none; border-radius: var(--radio);
+  background: var(--color-primario); color: #1f2933; font-weight: 600;
+  text-decoration: none; cursor: pointer; font-size: 0.95rem;
+}
+.boton:hover { background: var(--color-primario-oscuro); }
+.boton:disabled { opacity: 0.5; cursor: not-allowed; }
+.boton--secundario { background: transparent; border: 1px solid currentColor; color: inherit; }
+.boton--secundario:hover { background: rgba(0, 0, 0, 0.06); }
+.boton--peligro { background: var(--color-peligro); color: var(--color-blanco); }
+.boton--peligro:hover { background: #962d22; }
+.boton--grande { padding: 12px 22px; font-size: 1rem; }
+
+/* ----- Portada ----- */
+.portada {
+  background: linear-gradient(120deg, #1f2933, #3e4c59); color: var(--color-blanco);
+  border-radius: var(--radio); padding: 48px 32px; margin-bottom: 32px;
+}
+.portada h1 { margin-top: 0; font-size: 2rem; }
+
+/* ----- Cuadrícula y tarjetas ----- */
+.cuadricula { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+.tarjeta {
+  background: var(--color-blanco); border: 1px solid var(--color-borde); border-radius: var(--radio);
+  padding: 16px; display: flex; flex-direction: column; gap: 6px;
+}
+.tarjeta__imagen, .detalle__imagen {
+  background: #fff6e0; border-radius: var(--radio); text-align: center; font-size: 3rem; padding: 24px 0;
+}
+.tarjeta__categoria { color: var(--color-suave); font-size: 0.8rem; text-transform: uppercase; }
+.tarjeta__nombre { margin: 0; font-size: 1.05rem; }
+.tarjeta__precio { font-size: 1.15rem; font-weight: 700; margin: 4px 0; }
+.tarjeta__acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+
+/* ----- Detalle ----- */
+.detalle { display: grid; grid-template-columns: 1fr 1.4fr; gap: 32px; align-items: start; }
+.detalle__imagen { font-size: 6rem; padding: 60px 0; }
+.detalle__precio { font-size: 1.6rem; font-weight: 700; }
+
+/* ----- Filtros ----- */
+.filtros { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+
+/* ----- Formularios ----- */
+input, select, textarea {
+  width: 100%; padding: 9px 10px; border: 1px solid var(--color-borde); border-radius: var(--radio);
+  font: inherit; background: var(--color-blanco);
+}
+.filtros input { flex: 1; min-width: 200px; width: auto; }
+.filtros select { width: auto; }
+.formulario-contenedor { display: flex; justify-content: center; }
+.formulario {
+  background: var(--color-blanco); border: 1px solid var(--color-borde); border-radius: var(--radio);
+  padding: 24px; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 8px;
+}
+.formulario--ancho { max-width: none; margin-bottom: 24px; }
+.formulario h1, .formulario h2 { margin-top: 0; }
+.formulario__fila { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px; }
+.formulario__pie { text-align: center; color: var(--color-suave); }
+label { font-weight: 600; font-size: 0.9rem; }
+.campo-cantidad { width: 80px; }
+
+/* ----- Mensajes ----- */
+.alerta { padding: 10px; border-radius: var(--radio); margin: 4px 0; }
+.alerta--exito { background: #e3f4e8; color: var(--color-exito); }
+.alerta--error { background: #fbe7e5; color: var(--color-peligro); }
+.aviso { color: var(--color-suave); }
+
+/* ----- Tablas ----- */
+.tabla { width: 100%; border-collapse: collapse; background: var(--color-blanco); }
+.tabla th, .tabla td { padding: 10px; border-bottom: 1px solid var(--color-borde); text-align: left; }
+.tabla th { background: #f0efe9; }
+.tabla__acciones { display: flex; gap: 6px; }
+.resumen { margin-top: 20px; text-align: right; }
+.resumen .tarjeta__acciones { justify-content: flex-end; }
+
+/* ----- Pie ----- */
+.pie { text-align: center; padding: 18px; color: var(--color-suave); font-size: 0.85rem; }
+
+/* ----- Diseño adaptable (celulares) ----- */
+@media (max-width: 700px) {
+  .detalle, .formulario__fila { grid-template-columns: 1fr; }
+  .barra { padding: 12px 16px; }
+  .tabla { font-size: 0.85rem; }
+}
