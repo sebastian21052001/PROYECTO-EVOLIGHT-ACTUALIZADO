@@ -1,4 +1,4 @@
-# LuzStore – Front-end del e-commerce de iluminación LED
+# EVOLIGHT – Front-end del e-commerce de iluminación LED
 
 **Evidencia:** GA7-220501096-AA4-EV03 – Componente front-end del proyecto formativo y proyectos de clase
 **Aprendiz:** Sebastián Muñoz Erazo – ADSO, ficha 3336134 – SENA

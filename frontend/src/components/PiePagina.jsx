@@ -7,7 +7,7 @@ function PiePagina() {
   return (
     <footer className="pie">
       <p>
-        LuzStore © {anioActual} · Proyecto formativo ADSO - SENA · Sebastián Muñoz Erazo
+        EVOLIGHT © {anioActual} · Proyecto formativo ADSO - SENA · Sebastián Muñoz Erazo
       </p>
     </footer>
   );

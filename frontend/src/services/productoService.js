@@ -6,7 +6,7 @@
  */
 import { PRODUCTOS_INICIALES } from "../data/productos.js";
 
-const CLAVE_ALMACENAMIENTO = "luzstore_productos";
+const CLAVE_ALMACENAMIENTO = "evolight_productos";
 
 /** Consulta todos los productos. */
 export function obtenerProductos() {

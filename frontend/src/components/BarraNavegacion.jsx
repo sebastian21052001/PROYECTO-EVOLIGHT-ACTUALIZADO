@@ -21,7 +21,7 @@ function BarraNavegacion() {
   return (
     <header className="barra">
       <Link to="/" className="barra__logo">
-        💡 LuzStore
+        💡 EVOLIGHT
       </Link>
 
       <nav className="barra__enlaces">

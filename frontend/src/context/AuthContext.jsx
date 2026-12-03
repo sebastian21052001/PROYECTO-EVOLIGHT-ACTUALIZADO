@@ -7,7 +7,7 @@ import { createContext, useContext, useState } from "react";
 
 const ContextoAutenticacion = createContext(null);
 
-const CLAVE_SESION = "luzstore_usuario";
+const CLAVE_SESION = "evolight_usuario";
 
 /** Lee el usuario guardado en sessionStorage (si existe). */
 function leerUsuarioGuardado() {
