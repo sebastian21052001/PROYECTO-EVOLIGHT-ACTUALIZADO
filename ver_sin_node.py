@@ -15,13 +15,23 @@ from flask import send_from_directory
 CARPETA_PROYECTO = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(CARPETA_PROYECTO, "backend"))
 
-from app import app, registro, login  # noqa: E402
+from app import app  # noqa: E402
 
 CARPETA_VISTA = os.path.join(CARPETA_PROYECTO, "vista_previa")
 
-# El front-end llama a /api/registro y /api/login: se conectan con los servicios de la API
-app.add_url_rule("/api/registro", "api_registro", registro, methods=["POST"])
-app.add_url_rule("/api/login", "api_login", login, methods=["POST"])
+
+# El front-end llama a /api/productos, /api/login, etc.
+# Esta función le quita el "/api" a la ruta para que llegue al servicio de la API.
+def quitar_prefijo_api(aplicacion):
+    def nueva_aplicacion(entorno, responder):
+        ruta = entorno.get("PATH_INFO", "")
+        if ruta.startswith("/api/"):
+            entorno["PATH_INFO"] = ruta[4:]
+        return aplicacion(entorno, responder)
+    return nueva_aplicacion
+
+
+app.wsgi_app = quitar_prefijo_api(app.wsgi_app)
 
 
 # Mostrar las páginas del front-end (inicio, catálogo, carrito, etc.)
