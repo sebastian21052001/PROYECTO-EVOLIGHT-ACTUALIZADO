@@ -1,8 +1,9 @@
 /**
  * Página del catálogo: lista todos los productos y permite
  * buscarlos por nombre y filtrarlos por categoría.
+ * Los productos se consultan en la API (GET /productos).
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import TarjetaProducto from "../components/TarjetaProducto.jsx";
 import { obtenerProductos } from "../services/productoService.js";
 import { CATEGORIAS } from "../data/productos.js";
@@ -10,9 +11,18 @@ import { CATEGORIAS } from "../data/productos.js";
 function Catalogo() {
   const [textoBusqueda, setTextoBusqueda] = useState("");
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState("Todas");
+  const [productos, setProductos] = useState([]);
+  const [error, setError] = useState("");
+
+  // Al abrir la página se consultan los productos en la API
+  useEffect(() => {
+    obtenerProductos()
+      .then((lista) => setProductos(lista))
+      .catch(() => setError("No se pudo conectar con el servidor."));
+  }, []);
 
   // Filtrar productos según la búsqueda y la categoría elegida
-  const productosFiltrados = obtenerProductos().filter((producto) => {
+  const productosFiltrados = productos.filter((producto) => {
     const coincideNombre = producto.nombre
       .toLowerCase()
       .includes(textoBusqueda.trim().toLowerCase());
@@ -44,6 +54,8 @@ function Catalogo() {
           ))}
         </select>
       </div>
+
+      {error && <p className="alerta alerta--error">{error}</p>}
 
       {productosFiltrados.length === 0 ? (
         <p className="aviso">No se encontraron productos.</p>

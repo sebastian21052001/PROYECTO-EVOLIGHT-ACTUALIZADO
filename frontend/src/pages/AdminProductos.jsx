@@ -1,8 +1,9 @@
 /**
  * Página de administración de productos (requiere sesión).
- * Implementa el CRUD: crear, consultar, actualizar y eliminar productos.
+ * Implementa el CRUD consumiendo la API:
+ * consultar (GET), crear (POST), actualizar (PUT) y eliminar (DELETE).
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   obtenerProductos,
   crearProducto,
@@ -22,10 +23,22 @@ const PRODUCTO_VACIO = {
 };
 
 function AdminProductos() {
-  const [listaProductos, setListaProductos] = useState(obtenerProductos);
+  const [listaProductos, setListaProductos] = useState([]);
   const [formulario, setFormulario] = useState(PRODUCTO_VACIO);
   const [idEnEdicion, setIdEnEdicion] = useState(null);
   const [mensaje, setMensaje] = useState(null);
+
+  /** Consulta los productos en la API y actualiza la tabla. */
+  const cargarProductos = () => {
+    obtenerProductos()
+      .then((lista) => setListaProductos(lista))
+      .catch(() => setMensaje({ tipo: "error", texto: "No se pudo conectar con el servidor." }));
+  };
+
+  // Cargar los productos al abrir la página
+  useEffect(() => {
+    cargarProductos();
+  }, []);
 
   /** Actualiza el campo del formulario que cambió (evento onChange). */
   const manejarCambio = (evento) => {
@@ -45,7 +58,7 @@ function AdminProductos() {
   };
 
   /** Guarda el producto: crea uno nuevo o actualiza el que se está editando. */
-  const manejarGuardar = (evento) => {
+  const manejarGuardar = async (evento) => {
     evento.preventDefault();
 
     const error = validarProducto();
@@ -61,14 +74,20 @@ function AdminProductos() {
       stock: Number(formulario.stock),
     };
 
+    // Si hay un id en edición se actualiza, si no se crea uno nuevo
+    let resultado;
     if (idEnEdicion) {
-      setListaProductos(actualizarProducto(idEnEdicion, datosProducto));
-      setMensaje({ tipo: "exito", texto: "Producto actualizado correctamente." });
+      resultado = await actualizarProducto(idEnEdicion, datosProducto);
     } else {
-      setListaProductos(crearProducto(datosProducto));
-      setMensaje({ tipo: "exito", texto: "Producto creado correctamente." });
+      resultado = await crearProducto(datosProducto);
     }
-    limpiarFormulario();
+
+    // El mensaje viene de la API
+    setMensaje({ tipo: resultado.exito ? "exito" : "error", texto: resultado.mensaje });
+    if (resultado.exito) {
+      limpiarFormulario();
+      cargarProductos();
+    }
   };
 
   /** Carga los datos de un producto en el formulario para editarlo. */
@@ -85,11 +104,12 @@ function AdminProductos() {
   };
 
   /** Elimina un producto después de pedir confirmación. */
-  const manejarEliminar = (producto) => {
+  const manejarEliminar = async (producto) => {
     if (window.confirm(`¿Eliminar "${producto.nombre}"?`)) {
-      setListaProductos(eliminarProducto(producto.id));
-      setMensaje({ tipo: "exito", texto: "Producto eliminado." });
+      const resultado = await eliminarProducto(producto.id);
+      setMensaje({ tipo: resultado.exito ? "exito" : "error", texto: resultado.mensaje });
       if (idEnEdicion === producto.id) limpiarFormulario();
+      cargarProductos();
     }
   };
 

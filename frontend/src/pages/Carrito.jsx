@@ -1,12 +1,14 @@
 /**
  * Página del carrito: lista los productos agregados, permite cambiar
- * cantidades, eliminarlos y finalizar la compra (simulada).
+ * cantidades, eliminarlos y finalizar la compra.
+ * Al finalizar, el pedido se registra en la API (POST /pedidos).
  */
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useCarrito } from "../context/CarritoContext.jsx";
 import { useAutenticacion } from "../context/AuthContext.jsx";
 import { formatearPrecio } from "../utils/formato.js";
+import { crearPedido } from "../services/productoService.js";
 
 function Carrito() {
   const { itemsCarrito, cambiarCantidad, quitarDelCarrito, vaciarCarrito, totalPagar } =
@@ -14,14 +16,19 @@ function Carrito() {
   const { usuarioActual } = useAutenticacion();
   const [mensajeCompra, setMensajeCompra] = useState("");
 
-  /** Simula la compra: exige sesión iniciada y vacía el carrito. */
-  const finalizarCompra = () => {
+  /** Registra el pedido en la API. Exige sesión iniciada. */
+  const finalizarCompra = async () => {
     if (!usuarioActual) {
       setMensajeCompra("Debe iniciar sesión para finalizar la compra.");
       return;
     }
-    setMensajeCompra(`¡Gracias ${usuarioActual}! Su pedido por ${formatearPrecio(totalPagar)} fue registrado.`);
-    vaciarCarrito();
+    const resultado = await crearPedido(usuarioActual, itemsCarrito);
+    if (resultado.exito) {
+      setMensajeCompra(`¡Gracias ${usuarioActual}! Su pedido por ${formatearPrecio(totalPagar)} fue registrado.`);
+      vaciarCarrito();
+    } else {
+      setMensajeCompra(resultado.mensaje);
+    }
   };
 
   if (itemsCarrito.length === 0) {

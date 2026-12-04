@@ -1,54 +1,66 @@
 /**
  * Servicio de productos.
- * Maneja las operaciones CRUD (crear, consultar, actualizar, eliminar)
- * guardando el catálogo en el localStorage del navegador.
- * Más adelante estas funciones se pueden cambiar por llamadas a una API.
+ * Consume los servicios CRUD de la API:
+ *   GET    /productos       -> todos los productos
+ *   GET    /productos/:id   -> un producto
+ *   POST   /productos       -> crear
+ *   PUT    /productos/:id   -> actualizar
+ *   DELETE /productos/:id   -> eliminar
  */
-import { PRODUCTOS_INICIALES } from "../data/productos.js";
 
-const CLAVE_ALMACENAMIENTO = "evolight_productos";
+const URL_API = "/api";
 
-/** Consulta todos los productos. */
-export function obtenerProductos() {
+/** Consulta todos los productos. Devuelve una lista. */
+export async function obtenerProductos() {
+  const respuesta = await fetch(URL_API + "/productos");
+  return respuesta.json();
+}
+
+/** Consulta un producto por su id. Devuelve el producto o null si no existe. */
+export async function obtenerProductoPorId(id) {
+  const respuesta = await fetch(URL_API + "/productos/" + id);
+  if (!respuesta.ok) return null;
+  return respuesta.json();
+}
+
+/**
+ * Envía una petición con datos JSON (POST, PUT o DELETE).
+ * Devuelve { exito, mensaje } con el mensaje que responde la API.
+ */
+async function enviar(metodo, ruta, datos) {
   try {
-    const guardados = localStorage.getItem(CLAVE_ALMACENAMIENTO);
-    return guardados ? JSON.parse(guardados) : PRODUCTOS_INICIALES;
+    const respuesta = await fetch(URL_API + ruta, {
+      method: metodo,
+      headers: { "Content-Type": "application/json" },
+      body: datos ? JSON.stringify(datos) : undefined,
+    });
+    const cuerpo = await respuesta.json();
+    return { exito: respuesta.ok, mensaje: cuerpo.mensaje };
   } catch {
-    return PRODUCTOS_INICIALES;
+    return { exito: false, mensaje: "No se pudo conectar con el servidor." };
   }
 }
 
-/** Consulta un producto por su id. */
-export function obtenerProductoPorId(id) {
-  return obtenerProductos().find((producto) => producto.id === Number(id));
-}
-
-/** Guarda la lista completa en el navegador. */
-function guardarProductos(productos) {
-  try {
-    localStorage.setItem(CLAVE_ALMACENAMIENTO, JSON.stringify(productos));
-  } catch {
-    // Si el navegador no permite guardar, los cambios solo duran en la sesión
-  }
-  return productos;
-}
-
-/** Crea un producto nuevo asignándole el siguiente id disponible. */
+/** Crea un producto nuevo. */
 export function crearProducto(datosProducto) {
-  const productos = obtenerProductos();
-  const nuevoId = productos.length ? Math.max(...productos.map((p) => p.id)) + 1 : 1;
-  return guardarProductos([...productos, { ...datosProducto, id: nuevoId }]);
+  return enviar("POST", "/productos", datosProducto);
 }
 
 /** Actualiza un producto existente. */
 export function actualizarProducto(id, datosProducto) {
-  const productos = obtenerProductos().map((producto) =>
-    producto.id === id ? { ...producto, ...datosProducto, id } : producto
-  );
-  return guardarProductos(productos);
+  return enviar("PUT", "/productos/" + id, datosProducto);
 }
 
-/** Elimina un producto por su id. */
+/** Elimina un producto. */
 export function eliminarProducto(id) {
-  return guardarProductos(obtenerProductos().filter((producto) => producto.id !== id));
+  return enviar("DELETE", "/productos/" + id);
+}
+
+/** Registra un pedido con los productos del carrito (POST /pedidos). */
+export function crearPedido(usuario, itemsCarrito) {
+  const productos = itemsCarrito.map((item) => ({
+    producto_id: item.producto.id,
+    cantidad: item.cantidad,
+  }));
+  return enviar("POST", "/pedidos", { usuario, productos });
 }
