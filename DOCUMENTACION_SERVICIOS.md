@@ -2,7 +2,7 @@
 
 **Evidencia:** GA7-220501096-AA5-EV03 – Diseño y desarrollo de servicios web (proyecto)
 **Aprendiz:** Sebastián Muñoz Erazo – ADSO, ficha 3336134
-**Repositorio:** https://github.com/sebastian21052001/EVOLIGHT
+**Repositorio:** https://github.com/sebastian21052001/PROYECTO-EVOLIGHT-ACTUALIZADO
 
 ## Información general
 

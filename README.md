@@ -2,7 +2,7 @@
 
 **Evidencias:** GA7-220501096-AA4-EV03 (front-end) y GA7-220501096-AA5-EV03 (servicios web del proyecto)
 **Aprendiz:** Sebastián Muñoz Erazo – ADSO, ficha 3336134 – SENA
-**Repositorio:** https://github.com/sebastian21052001/EVOLIGHT
+**Repositorio:** https://github.com/sebastian21052001/PROYECTO-EVOLIGHT-ACTUALIZADO
 
 ## Descripción
 Tienda en línea de productos de iluminación LED.
