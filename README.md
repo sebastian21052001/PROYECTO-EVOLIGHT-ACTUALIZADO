@@ -1,13 +1,15 @@
-# EVOLIGHT – Front-end del e-commerce de iluminación LED
+# EVOLIGHT – Tienda en línea de iluminación LED
 
-**Evidencia:** GA7-220501096-AA4-EV03 – Componente front-end del proyecto formativo y proyectos de clase
+**Evidencias:** GA7-220501096-AA4-EV03 (front-end) y GA7-220501096-AA5-EV03 (servicios web del proyecto)
 **Aprendiz:** Sebastián Muñoz Erazo – ADSO, ficha 3336134 – SENA
 **Repositorio:** https://github.com/sebastian21052001/EVOLIGHT
 
 ## Descripción
-Front-end en **React** (con Vite) de una tienda en línea de productos de iluminación LED.
-Consume el servicio web de registro e inicio de sesión hecho en Python/Flask en la evidencia AA5-EV01
-(se incluye en la carpeta `backend/` para poder ejecutar el proyecto completo).
+Tienda en línea de productos de iluminación LED.
+- **Back-end (`backend/app.py`):** API en Python/Flask con servicios de usuarios, productos y pedidos.
+- **Front-end (`frontend/`):** página en React (con Vite) que consume esos servicios.
+
+📄 Documentación de cada servicio: [DOCUMENTACION_SERVICIOS.md](DOCUMENTACION_SERVICIOS.md)
 
 ## Funcionalidades
 | Módulo | Descripción |
@@ -15,10 +17,11 @@ Consume el servicio web de registro e inicio de sesión hecho en Python/Flask en
 | Inicio | Portada y productos destacados |
 | Catálogo | Lista de productos con búsqueda por nombre y filtro por categoría |
 | Detalle | Información completa de un producto (ruta `/producto/:id`) |
-| Carrito | Agregar, cambiar cantidad, quitar, vaciar y finalizar compra (simulada) |
+| Carrito | Agregar, cambiar cantidad, quitar, vaciar y finalizar compra (`POST /pedidos`) |
 | Registro | Crea usuarios con el servicio `POST /registro` del back-end |
 | Inicio de sesión | Valida usuarios con el servicio `POST /login` del back-end |
-| Administrar | CRUD de productos (crear, consultar, actualizar, eliminar). Solo con sesión iniciada |
+| Catálogo y detalle | Productos consultados con `GET /productos` |
+| Administrar | CRUD de productos con `GET`, `POST`, `PUT` y `DELETE /productos`. Solo con sesión iniciada |
 
 Validaciones del lado del cliente: campos obligatorios, longitud mínima, caracteres permitidos en el usuario,
 confirmación de contraseña, precio mayor que cero y stock entero no negativo.
@@ -27,13 +30,13 @@ confirmación de contraseña, precio mayor que cero y stock entero no negativo.
 - React 19 + Vite
 - React Router (navegación entre páginas)
 - Context API (sesión y carrito compartidos)
-- Python + Flask (back-end de autenticación, AA5-EV01)
+- Python + Flask (API del proyecto)
 - Git y GitHub (control de versiones)
 
 ## Estructura del proyecto
 ```
-SEBASTIAN_MUNOZ_AA4_EV03/
-├── backend/                 Servicio Flask de registro/login (AA5-EV01)
+EVOLIGHT/
+├── backend/                 API en Flask (app.py)
 ├── frontend/
 │   ├── index.html
 │   ├── vite.config.js       Proxy /api -> http://127.0.0.1:5000
@@ -44,8 +47,11 @@ SEBASTIAN_MUNOZ_AA4_EV03/
 │       ├── pages/           Páginas (Inicio, Catalogo, Carrito, AdminProductos...)
 │       ├── context/         Estado global: AuthContext y CarritoContext
 │       ├── services/        Comunicación con la API y CRUD de productos
-│       ├── data/            Datos iniciales del catálogo
+│       ├── data/            Lista de categorías
 │       └── utils/           Funciones de formato
+├── vista_previa/            Página compilada (para ver sin Node.js)
+├── ver_sin_node.py          Ejecuta API + página solo con Python
+├── DOCUMENTACION_SERVICIOS.md
 ├── enlace_repositorio.txt
 └── README.md
 ```
@@ -62,7 +68,10 @@ SEBASTIAN_MUNOZ_AA4_EV03/
 - Indentación de 2 espacios y comillas dobles.
 
 ## Cómo ejecutar
-Requisitos: Node.js 18 o superior y Python 3.
+
+**Opción fácil (solo Python):** `python ver_sin_node.py` y abrir http://127.0.0.1:5000
+
+**Opción con Node.js** (requisitos: Node.js 18 o superior y Python 3):
 
 **1. Back-end (terminal 1)**
 ```bash
@@ -79,5 +88,5 @@ npm run dev
 ```
 Abrir http://localhost:5173
 
-> Nota: los usuarios del back-end se guardan en memoria, así que se borran al reiniciar Flask.
-> Los productos del panel de administración se guardan en el navegador (localStorage).
+> Nota: los datos de la API (usuarios, productos y pedidos) se guardan en memoria,
+> así que vuelven a su estado inicial al reiniciar el servidor.
