@@ -1,31 +1,41 @@
 /**
  * Contexto de autenticación.
- * Comparte entre todos los componentes el usuario que inició sesión
- * y las funciones para entrar y salir.
+ * Comparte entre todos los componentes el usuario que inició sesión,
+ * su rol (cliente, vendedor, bodega o administrador) y las funciones para entrar y salir.
  */
 import { createContext, useContext, useState } from "react";
 
 const ContextoAutenticacion = createContext(null);
 
-const CLAVE_SESION = "evolight_usuario";
+const CLAVE_SESION = "evolight_sesion";
 
-/** Lee el usuario guardado en sessionStorage (si existe). */
-function leerUsuarioGuardado() {
+// Nombre de cada rol para mostrarlo en pantalla
+export const NOMBRES_ROLES = {
+  cliente: "Cliente",
+  vendedor: "Vendedor",
+  bodega: "Personal de bodega",
+  administrador: "Administrador",
+};
+
+/** Lee la sesión guardada en sessionStorage (si existe). */
+function leerSesionGuardada() {
   try {
-    return sessionStorage.getItem(CLAVE_SESION);
+    return JSON.parse(sessionStorage.getItem(CLAVE_SESION));
   } catch {
     return null;
   }
 }
 
 export function ProveedorAutenticacion({ children }) {
-  const [usuarioActual, setUsuarioActual] = useState(leerUsuarioGuardado);
+  // sesion = { usuario: "sebas", rol: "cliente" } o null si no hay sesión
+  const [sesion, setSesion] = useState(leerSesionGuardada);
 
-  /** Guarda el usuario cuando el back-end confirma el login. */
-  const abrirSesion = (usuario) => {
-    setUsuarioActual(usuario);
+  /** Guarda el usuario y su rol cuando el back-end confirma el login. */
+  const abrirSesion = (usuario, rol) => {
+    const nuevaSesion = { usuario, rol };
+    setSesion(nuevaSesion);
     try {
-      sessionStorage.setItem(CLAVE_SESION, usuario);
+      sessionStorage.setItem(CLAVE_SESION, JSON.stringify(nuevaSesion));
     } catch {
       // Sin almacenamiento, la sesión dura mientras la página esté abierta
     }
@@ -33,7 +43,7 @@ export function ProveedorAutenticacion({ children }) {
 
   /** Cierra la sesión del usuario. */
   const cerrarSesion = () => {
-    setUsuarioActual(null);
+    setSesion(null);
     try {
       sessionStorage.removeItem(CLAVE_SESION);
     } catch {
@@ -41,11 +51,14 @@ export function ProveedorAutenticacion({ children }) {
     }
   };
 
-  return (
-    <ContextoAutenticacion.Provider value={{ usuarioActual, abrirSesion, cerrarSesion }}>
-      {children}
-    </ContextoAutenticacion.Provider>
-  );
+  const valor = {
+    usuarioActual: sesion ? sesion.usuario : null,
+    rolActual: sesion ? sesion.rol : null,
+    abrirSesion,
+    cerrarSesion,
+  };
+
+  return <ContextoAutenticacion.Provider value={valor}>{children}</ContextoAutenticacion.Provider>;
 }
 
 /** Hook personalizado para usar la autenticación en cualquier componente. */

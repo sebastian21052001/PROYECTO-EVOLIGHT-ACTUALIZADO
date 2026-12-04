@@ -13,8 +13,17 @@ app.json.ensure_ascii = False  # Para que las tildes se vean bien en las respues
 # DATOS (se guardan en memoria mientras el servidor está encendido)
 # ---------------------------------------------------------------
 
-# Usuarios registrados (usuario: contraseña encriptada)
-usuarios = {}
+# Roles (actores) del sistema, según los casos de uso del proyecto
+ROLES = ["cliente", "vendedor", "bodega", "administrador"]
+
+# Usuarios registrados: usuario -> {contraseña encriptada, rol}
+# Se crea un usuario de ejemplo por cada actor para poder probar el sistema
+usuarios = {
+    "cliente": {"contrasena": generate_password_hash("cliente123"), "rol": "cliente"},
+    "vendedor": {"contrasena": generate_password_hash("vendedor123"), "rol": "vendedor"},
+    "bodega": {"contrasena": generate_password_hash("bodega123"), "rol": "bodega"},
+    "admin": {"contrasena": generate_password_hash("admin123"), "rol": "administrador"},
+}
 
 # Productos de la tienda
 productos = [
@@ -44,6 +53,21 @@ def buscar_producto(id_producto):
     return None
 
 
+# Función de ayuda: revisa que el precio y el stock sean números válidos.
+# Devuelve un mensaje de error, o None si todo está bien.
+def validar_numeros(precio, stock):
+    try:
+        precio = int(precio)
+        stock = int(stock)
+    except (TypeError, ValueError):
+        return "El precio y el stock deben ser números enteros"
+    if precio <= 0:
+        return "El precio debe ser mayor que cero"
+    if stock < 0:
+        return "El stock no puede ser negativo"
+    return None
+
+
 # ---------------------------------------------------------------
 # SERVICIOS DE USUARIOS
 # ---------------------------------------------------------------
@@ -54,17 +78,22 @@ def registro():
     datos = request.get_json(silent=True) or {}
     usuario = datos.get("usuario")
     contrasena = datos.get("contrasena")
+    rol = datos.get("rol", "cliente")  # Si no se envía el rol, queda como cliente
 
     # Validar que se envíen usuario y contraseña
     if not usuario or not contrasena:
         return jsonify({"mensaje": "Usuario y contraseña son obligatorios"}), 400
 
+    # Validar que el rol sea uno de los permitidos
+    if rol not in ROLES:
+        return jsonify({"mensaje": "El rol no es válido"}), 400
+
     # Validar que el usuario no exista
     if usuario in usuarios:
         return jsonify({"mensaje": "El usuario ya existe"}), 409
 
-    # Guardar el usuario con la contraseña encriptada
-    usuarios[usuario] = generate_password_hash(contrasena)
+    # Guardar el usuario con la contraseña encriptada y su rol
+    usuarios[usuario] = {"contrasena": generate_password_hash(contrasena), "rol": rol}
     return jsonify({"mensaje": "Usuario registrado correctamente"}), 201
 
 
@@ -76,8 +105,9 @@ def login():
     contrasena = datos.get("contrasena")
 
     # Verificar que el usuario exista y la contraseña coincida
-    if usuario in usuarios and check_password_hash(usuarios[usuario], contrasena or ""):
-        return jsonify({"mensaje": "Autenticación satisfactoria"}), 200
+    if usuario in usuarios and check_password_hash(usuarios[usuario]["contrasena"], contrasena or ""):
+        # Se devuelve el rol para que la página muestre los módulos de ese actor
+        return jsonify({"mensaje": "Autenticación satisfactoria", "rol": usuarios[usuario]["rol"]}), 200
 
     # Si los datos son incorrectos
     return jsonify({"mensaje": "Error en la autenticación"}), 401
@@ -111,6 +141,11 @@ def crear_producto():
     if not datos.get("nombre") or not datos.get("categoria") or not datos.get("precio") or datos.get("stock") is None:
         return jsonify({"mensaje": "Nombre, categoría, precio y stock son obligatorios"}), 400
 
+    # Validar que el precio y el stock sean números correctos
+    error = validar_numeros(datos["precio"], datos["stock"])
+    if error:
+        return jsonify({"mensaje": error}), 400
+
     # El nuevo id es el mayor id + 1
     nuevo_id = max([p["id"] for p in productos], default=0) + 1
 
@@ -134,6 +169,11 @@ def actualizar_producto(id_producto):
         return jsonify({"mensaje": "Producto no encontrado"}), 404
 
     datos = request.get_json(silent=True) or {}
+
+    # Validar el precio y el stock (si no se envían, se dejan los que tenía)
+    error = validar_numeros(datos.get("precio", producto["precio"]), datos.get("stock", producto["stock"]))
+    if error:
+        return jsonify({"mensaje": error}), 400
 
     # Solo se cambian los campos que se envíen
     producto["nombre"] = datos.get("nombre", producto["nombre"])

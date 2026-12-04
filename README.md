@@ -1,6 +1,6 @@
 # EVOLIGHT – Tienda en línea de iluminación LED
 
-**Evidencias:** GA7-220501096-AA4-EV03 (front-end) y GA7-220501096-AA5-EV03 (servicios web del proyecto)
+**Evidencias:** GA7-220501096-AA3-EV01 (módulo de gestión de productos), GA7-220501096-AA4-EV03 (front-end) y GA7-220501096-AA5-EV03 (servicios web del proyecto)
 **Repositorio:** https://github.com/sebastian21052001/PROYECTO-EVOLIGHT-ACTUALIZADO
 
 ## Descripción
@@ -10,6 +10,18 @@ Tienda en línea de productos de iluminación LED.
 
 📄 Documentación de cada servicio: [DOCUMENTACION_SERVICIOS.md](DOCUMENTACION_SERVICIOS.md)
 
+📦 Módulo de gestión de productos: [MODULO_GESTION_PRODUCTOS.md](MODULO_GESTION_PRODUCTOS.md)
+
+## Usuarios de prueba (un actor por usuario)
+
+| Actor | Usuario | Contraseña | Entra a | Qué puede hacer |
+|---|---|---|---|---|
+| Cliente | `cliente` | `cliente123` | Catálogo | Ver productos, agregar al carrito y comprar |
+| Vendedor | `vendedor` | `vendedor123` | Inventario | Consultar el inventario disponible (solo lectura) y comprar |
+| Personal de bodega | `bodega` | `bodega123` | Inventario | Actualizar el stock de los productos |
+| Administrador | `admin` | `admin123` | Administrar | Crear, editar y eliminar productos |
+
+
 ## Funcionalidades
 | Módulo | Descripción |
 |---|---|
@@ -17,10 +29,11 @@ Tienda en línea de productos de iluminación LED.
 | Catálogo | Lista de productos con búsqueda por nombre y filtro por categoría |
 | Detalle | Información completa de un producto (ruta `/producto/:id`) |
 | Carrito | Agregar, cambiar cantidad, quitar, vaciar y finalizar compra (`POST /pedidos`) |
-| Registro | Crea usuarios con el servicio `POST /registro` del back-end |
+| Registro | Crea usuarios con su rol con el servicio `POST /registro` |
 | Inicio de sesión | Valida usuarios con el servicio `POST /login` del back-end |
 | Catálogo y detalle | Productos consultados con `GET /productos` |
-| Administrar | CRUD de productos con `GET`, `POST`, `PUT` y `DELETE /productos`. Solo con sesión iniciada |
+| Inventario | Vendedor consulta y personal de bodega actualiza el stock (`GET` y `PUT /productos`) |
+| Administrar | CRUD de productos con `GET`, `POST`, `PUT` y `DELETE /productos`. Solo administrador |
 
 Validaciones del lado del cliente: campos obligatorios, longitud mínima, caracteres permitidos en el usuario,
 confirmación de contraseña, precio mayor que cero y stock entero no negativo.
@@ -51,6 +64,7 @@ EVOLIGHT/
 ├── vista_previa/            Página compilada (para ver sin Node.js)
 ├── ver_sin_node.py          Ejecuta API + página solo con Python
 ├── DOCUMENTACION_SERVICIOS.md
+├── MODULO_GESTION_PRODUCTOS.md
 ├── enlace_repositorio.txt
 └── README.md
 ```

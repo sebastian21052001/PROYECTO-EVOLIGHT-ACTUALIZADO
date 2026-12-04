@@ -13,6 +13,7 @@ import Carrito from "./pages/Carrito.jsx";
 import IniciarSesion from "./pages/IniciarSesion.jsx";
 import Registro from "./pages/Registro.jsx";
 import AdminProductos from "./pages/AdminProductos.jsx";
+import Inventario from "./pages/Inventario.jsx";
 import NoEncontrada from "./pages/NoEncontrada.jsx";
 
 function App() {
@@ -28,11 +29,20 @@ function App() {
           <Route path="/carrito" element={<Carrito />} />
           <Route path="/login" element={<IniciarSesion />} />
           <Route path="/registro" element={<Registro />} />
-          {/* La administración solo se muestra si el usuario inició sesión */}
+          {/* Inventario: vendedor (solo consulta) y personal de bodega (actualiza stock) */}
+          <Route
+            path="/inventario"
+            element={
+              <RutaProtegida rolesPermitidos={["vendedor", "bodega"]}>
+                <Inventario />
+              </RutaProtegida>
+            }
+          />
+          {/* Administración de productos: solo el administrador */}
           <Route
             path="/admin"
             element={
-              <RutaProtegida>
+              <RutaProtegida rolesPermitidos={["administrador"]}>
                 <AdminProductos />
               </RutaProtegida>
             }

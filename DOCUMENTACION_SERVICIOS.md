@@ -13,6 +13,8 @@
 
 Los datos se guardan en memoria (listas de Python), así que se reinician cada vez que se apaga el servidor.
 
+**Usuarios de prueba:** `cliente / cliente123`, `vendedor / vendedor123`, `bodega / bodega123`, `admin / admin123`
+
 ## Lista de servicios
 
 | N.° | Método | Ruta | Qué hace |
@@ -33,25 +35,27 @@ Los datos se guardan en memoria (listas de Python), así que se reinician cada v
 
 - **Método:** POST
 - **URL:** `http://127.0.0.1:5000/registro`
-- **Descripción:** guarda un usuario nuevo. La contraseña se guarda encriptada.
+- **Descripción:** guarda un usuario nuevo con su rol. La contraseña se guarda encriptada.
 
 **Datos que se envían:**
 ```json
-{ "usuario": "sebas", "contrasena": "1234" }
+{ "usuario": "sebas", "contrasena": "1234", "rol": "cliente" }
 ```
+Roles permitidos: `cliente`, `vendedor`, `bodega`, `administrador`. Si no se envía el rol, queda como `cliente`.
 
 **Respuestas:**
 | Código | Mensaje | Cuándo |
 |---|---|---|
 | 201 | Usuario registrado correctamente | Todo bien |
 | 400 | Usuario y contraseña son obligatorios | Falta algún dato |
+| 400 | El rol no es válido | El rol no está en la lista |
 | 409 | El usuario ya existe | El usuario ya está registrado |
 
 ## 2. Iniciar sesión
 
 - **Método:** POST
 - **URL:** `http://127.0.0.1:5000/login`
-- **Descripción:** revisa que el usuario exista y que la contraseña sea correcta.
+- **Descripción:** revisa que el usuario exista y que la contraseña sea correcta. Si es correcto, devuelve el rol del usuario.
 
 **Datos que se envían:**
 ```json
@@ -61,7 +65,7 @@ Los datos se guardan en memoria (listas de Python), así que se reinician cada v
 **Respuestas:**
 | Código | Mensaje | Cuándo |
 |---|---|---|
-| 200 | Autenticación satisfactoria | Usuario y contraseña correctos |
+| 200 | Autenticación satisfactoria (y el rol, ej: `"rol": "cliente"`) | Usuario y contraseña correctos |
 | 401 | Error en la autenticación | Datos incorrectos |
 
 ## 3. Consultar todos los productos
@@ -119,6 +123,9 @@ Obligatorios: nombre, categoria, precio y stock. La descripción es opcional.
 |---|---|---|
 | 201 | Producto creado correctamente | Todo bien (también devuelve el producto creado) |
 | 400 | Nombre, categoría, precio y stock son obligatorios | Falta algún dato |
+| 400 | El precio y el stock deben ser números enteros | Se escribió texto en vez de número |
+| 400 | El precio debe ser mayor que cero | Precio en 0 o negativo |
+| 400 | El stock no puede ser negativo | Stock menor que 0 |
 
 ## 6. Actualizar producto
 
@@ -135,6 +142,7 @@ Obligatorios: nombre, categoria, precio y stock. La descripción es opcional.
 | Código | Mensaje | Cuándo |
 |---|---|---|
 | 200 | Producto actualizado correctamente | Todo bien (también devuelve el producto) |
+| 400 | El precio y el stock deben ser números enteros (u otro error de precio/stock) | Precio o stock inválidos |
 | 404 | Producto no encontrado | El id no existe |
 
 ## 7. Eliminar producto
@@ -213,5 +221,6 @@ Obligatorios: nombre, categoria, precio y stock. La descripción es opcional.
 | Iniciar sesión | POST `/login` |
 | Inicio y Catálogo | GET `/productos` |
 | Detalle del producto | GET `/productos/<id>` |
+| Inventario (vendedor y bodega) | GET `/productos` y PUT `/productos/<id>` (stock) |
 | Administrar | GET, POST, PUT y DELETE `/productos` |
 | Carrito (Finalizar compra) | POST `/pedidos` |

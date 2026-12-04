@@ -6,20 +6,23 @@
  *  - titulo: texto del encabezado.
  *  - textoBoton: texto del botón de envío.
  *  - pedirConfirmacion: si es true, muestra el campo "confirmar contraseña".
- *  - alEnviar: función async (usuario, contrasena) => { exito, mensaje }.
+ *  - pedirRol: si es true, muestra la lista para elegir el rol (registro).
+ *  - alEnviar: función async (usuario, contrasena, rol) => { exito, mensaje }.
  *  - children: contenido adicional debajo del formulario (enlaces).
  */
 import { useState } from "react";
+import { NOMBRES_ROLES } from "../context/AuthContext.jsx";
 
 const LONGITUD_MINIMA_USUARIO = 3;
 const LONGITUD_MINIMA_CONTRASENA = 4;
 // Solo letras, números, punto y guion bajo
 const PATRON_USUARIO = /^[a-zA-Z0-9._]+$/;
 
-function FormularioAcceso({ titulo, textoBoton, pedirConfirmacion = false, alEnviar, children }) {
+function FormularioAcceso({ titulo, textoBoton, pedirConfirmacion = false, pedirRol = false, alEnviar, children }) {
   const [usuario, setUsuario] = useState("");
   const [contrasena, setContrasena] = useState("");
   const [confirmacion, setConfirmacion] = useState("");
+  const [rol, setRol] = useState("cliente");
   const [mensaje, setMensaje] = useState(null); // { tipo: "exito" | "error", texto }
   const [cargando, setCargando] = useState(false);
 
@@ -47,7 +50,7 @@ function FormularioAcceso({ titulo, textoBoton, pedirConfirmacion = false, alEnv
     }
 
     setCargando(true);
-    const resultado = await alEnviar(usuario.trim(), contrasena);
+    const resultado = await alEnviar(usuario.trim(), contrasena, rol);
     setCargando(false);
     setMensaje({ tipo: resultado.exito ? "exito" : "error", texto: resultado.mensaje });
   };
@@ -85,6 +88,19 @@ function FormularioAcceso({ titulo, textoBoton, pedirConfirmacion = false, alEnv
               onChange={(evento) => setConfirmacion(evento.target.value)}
               autoComplete="new-password"
             />
+          </>
+        )}
+
+        {pedirRol && (
+          <>
+            <label htmlFor="rol">Rol</label>
+            <select id="rol" value={rol} onChange={(evento) => setRol(evento.target.value)}>
+              {Object.entries(NOMBRES_ROLES).map(([valor, nombre]) => (
+                <option key={valor} value={valor}>
+                  {nombre}
+                </option>
+              ))}
+            </select>
           </>
         )}
 

@@ -11,9 +11,9 @@ const TIEMPO_REDIRECCION_MS = 1500;
 function Registro() {
   const navegar = useNavigate();
 
-  /** Registra al usuario y, si todo sale bien, lo envía al login. */
-  const manejarRegistro = async (usuario, contrasena) => {
-    const resultado = await registrarUsuario(usuario, contrasena);
+  /** Registra al usuario con su rol y, si todo sale bien, lo envía al login. */
+  const manejarRegistro = async (usuario, contrasena, rol) => {
+    const resultado = await registrarUsuario(usuario, contrasena, rol);
     if (resultado.exito) {
       setTimeout(() => navegar("/login"), TIEMPO_REDIRECCION_MS);
     }
@@ -25,6 +25,7 @@ function Registro() {
       titulo="Crear cuenta"
       textoBoton="Registrarse"
       pedirConfirmacion
+      pedirRol
       alEnviar={manejarRegistro}
     >
       <p className="formulario__pie">

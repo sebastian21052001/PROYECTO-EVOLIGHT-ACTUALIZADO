@@ -22,11 +22,12 @@ async function enviarPeticion(ruta, datos) {
       body: JSON.stringify(datos),
     });
 
-    // El back-end siempre responde un JSON con la clave "mensaje"
+    // El back-end siempre responde un JSON con la clave "mensaje" (y "rol" en el login)
     const cuerpo = await respuesta.json().catch(() => ({}));
     return {
       exito: respuesta.ok,
       mensaje: cuerpo.mensaje || "Respuesta inesperada del servidor",
+      rol: cuerpo.rol,
     };
   } catch {
     // Error de red: el servidor Flask no está encendido
@@ -37,9 +38,9 @@ async function enviarPeticion(ruta, datos) {
   }
 }
 
-/** Registra un usuario nuevo. */
-export function registrarUsuario(usuario, contrasena) {
-  return enviarPeticion("/registro", { usuario, contrasena });
+/** Registra un usuario nuevo con su rol. */
+export function registrarUsuario(usuario, contrasena, rol) {
+  return enviarPeticion("/registro", { usuario, contrasena, rol });
 }
 
 /** Inicia sesión con un usuario existente. */

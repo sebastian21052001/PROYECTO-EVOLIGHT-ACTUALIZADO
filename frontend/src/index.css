@@ -128,3 +128,6 @@ label { font-weight: 600; font-size: 0.9rem; }
   .barra { padding: 12px 16px; }
   .tabla { font-size: 0.85rem; }
 }
+
+/* ----- Inventario ----- */
+.etiqueta-alerta { color: var(--color-peligro); font-size: 0.8rem; font-weight: 600; }

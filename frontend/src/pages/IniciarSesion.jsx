@@ -9,16 +9,24 @@ import { useAutenticacion } from "../context/AuthContext.jsx";
 
 const TIEMPO_REDIRECCION_MS = 1000;
 
+// Página a la que entra cada actor después de iniciar sesión
+const PAGINA_INICIAL_POR_ROL = {
+  cliente: "/catalogo",
+  vendedor: "/inventario",
+  bodega: "/inventario",
+  administrador: "/admin",
+};
+
 function IniciarSesion() {
   const { abrirSesion } = useAutenticacion();
   const navegar = useNavigate();
 
-  /** Llama al back-end; si responde bien, guarda la sesión y redirige. */
+  /** Llama al back-end; si responde bien, guarda la sesión y lleva al módulo de su rol. */
   const manejarLogin = async (usuario, contrasena) => {
     const resultado = await iniciarSesion(usuario, contrasena);
     if (resultado.exito) {
-      abrirSesion(usuario);
-      setTimeout(() => navegar("/catalogo"), TIEMPO_REDIRECCION_MS);
+      abrirSesion(usuario, resultado.rol);
+      setTimeout(() => navegar(PAGINA_INICIAL_POR_ROL[resultado.rol] || "/catalogo"), TIEMPO_REDIRECCION_MS);
     }
     return resultado;
   };

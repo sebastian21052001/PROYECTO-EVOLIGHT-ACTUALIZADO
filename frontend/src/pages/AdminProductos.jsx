@@ -1,5 +1,5 @@
 /**
- * Página de administración de productos (requiere sesión).
+ * Página de administración de productos (solo rol administrador).
  * Implementa el CRUD consumiendo la API:
  * consultar (GET), crear (POST), actualizar (PUT) y eliminar (DELETE).
  */
