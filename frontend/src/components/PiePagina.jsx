@@ -1,5 +1,5 @@
 /**
- * Pie de página con los datos del proyecto formativo.
+ * Pie de página de la tienda.
  */
 function PiePagina() {
   const anioActual = new Date().getFullYear();
@@ -7,7 +7,7 @@ function PiePagina() {
   return (
     <footer className="pie">
       <p>
-        EVOLIGHT © {anioActual} · Proyecto formativo ADSO - SENA · Sebastián Muñoz Erazo
+        EVOLIGHT © {anioActual} · Iluminación LED
       </p>
     </footer>
   );

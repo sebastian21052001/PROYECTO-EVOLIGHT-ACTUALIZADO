@@ -3,7 +3,6 @@
   "private": true,
   "version": "1.0.0",
   "description": "Front-end en React del e-commerce de iluminación LED - Evidencia GA7-220501096-AA4-EV03",
-  "author": "Sebastián Muñoz Erazo",
   "type": "module",
   "scripts": {
     "dev": "vite",

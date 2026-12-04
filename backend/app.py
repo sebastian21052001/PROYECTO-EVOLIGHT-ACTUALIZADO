@@ -1,6 +1,5 @@
 # API de la tienda EVOLIGHT
 # Evidencia GA7-220501096-AA5-EV03 - Diseño y desarrollo de servicios web (proyecto)
-# Aprendiz: Sebastián Muñoz Erazo - ADSO ficha 3336134
 
 # Importar las librerías necesarias
 from flask import Flask, request, jsonify
